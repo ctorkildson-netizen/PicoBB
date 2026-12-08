@@ -20,6 +20,7 @@ PICOCALC_SHELL_TAKES_ARGS("bbcbasic");
 static bool shell_pending = false;	// LOAD and RUN not yet read
 static bool shell_running = false;	// RUN's program is running
 static void shell_args (void);
+void __attribute__((weak)) snd_fadeout (void) {}	// sound_sdl.c's, when it's built in
 void osshut (void *);
 unsigned char osrdch (void);
 extern unsigned char liston;	// *FLOAT/*HEX/*LOWERCASE/OPT
@@ -1368,6 +1369,7 @@ void osline (char *buffer)
 			text ("\r\nAny key for the shell, Esc for BASIC");
 			osrdch ();
 			osshut (NULL);
+			snd_fadeout ();
 			picocalc_shell_exit ();
 		    }
 	    }
@@ -2767,6 +2769,7 @@ void main_term (int exitcode)
 	// Back to the PicoCalc shell, if UF2 Loader started us from the card;
 	// the reboot doesn't wait for files, so close them first
 	osshut (NULL);
+	snd_fadeout ();
 	picocalc_shell_exit ();
 #endif
 #ifndef PICO_GUI
