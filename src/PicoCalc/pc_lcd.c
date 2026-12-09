@@ -96,7 +96,7 @@ static const MODE modes[] = {
     { 7, 320, 320,  40, 32,   0,  0,  0, 0, 0, 10},   // Mode  12
     { 7, 320, 320,  40, 40,   0,  0,  0, 0, 0,  8},   // Mode  13
     { 1, 320, 250,  40, 25,  35,  0,  0, 0, 0, 10},   // Mode  14 - as MODE 6
-    { 4, 320, 240,  40, 30,  40,  0,  0, 0, 0,  8}    // Mode  15 - 1280x960 units, as on the VGA and Waveshare builds
+    { 4, 320, 256,  40, 32,  32,  0,  0, 0, 0,  8}    // Mode  15 - 1280x1024 units: the VGA builds' 1280x960, and room for the examples that go higher
     };
 
 #if RGB == 16
@@ -1613,8 +1613,8 @@ static void video_periodic (void)
 
 void gsize (uint32_t *pwth, uint32_t *phgt)
     {
-    // MODE 15 is 1280x960 graphics units (four to a pixel), as on PicoBB's
-    // other displays, so programs written for it fit; the rest are two
+    // MODE 15 is 1280x1024 graphics units (four to a pixel), so the programs
+    // written for PicoBB's other displays (1280x960) fit; the rest are two
     int k = (pmode == &modes[15]) ? 2 : 1;
     *pwth = k * SWIDTH;
     *phgt = k * SHEIGHT;
