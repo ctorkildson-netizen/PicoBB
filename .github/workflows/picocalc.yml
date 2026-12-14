@@ -49,7 +49,7 @@ jobs:
         env:
           PICO_SDK_PATH: ${{ runner.temp }}/pico-sdk
         run: |
-          make -C bin/pico -j4 BOARD=pico2_w ADDON=PicoCalc GRAPH=PicoCalc STDIO=PicoCalc SOUND=SDL FAT=Y LFS=N SERIAL_DEV=2
+          make -C bin/pico BOARD=pico2_w ADDON=PicoCalc GRAPH=PicoCalc STDIO=PicoCalc SOUND=SDL FAT=Y LFS=N SERIAL_DEV=2
           mkdir -p "$RUNNER_TEMP/out"
           cp bin/pico/bbcbasic_gui_pico2_w_PicoCalc.uf2 "$RUNNER_TEMP/out/bbcbasic.uf2"
           cd "$RUNNER_TEMP/out" && md5sum bbcbasic.uf2 > MD5SUMS.txt && cat MD5SUMS.txt
