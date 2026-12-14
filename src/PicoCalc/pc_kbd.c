@@ -245,6 +245,9 @@ static bool     bInReq = false;
 static CLIFUNC  excli = NULL;
 
 bool bPrtScrn = false;
+#ifdef PICOCALC_SHELL
+bool bQuitReq = false;		// Ctrl+Esc: bbpico.c asks about leaving
+#endif
 
 // Defined in BBC.h
 #define ESCFLG  0x80;
@@ -500,6 +503,13 @@ static void pc_kbd_poll (void)
                     // Shift+F5, which the keyboard sends as F10: a screenshot,
                     // as in the other PicoCalc programs
                     bPrtScrn = true;
+                    }
+                else if ((key == 0xB1) && (key_state[0] & MOD_CTRL))
+                    {
+                    // Ctrl+Esc leaves, as in the other PicoCalc programs;
+                    // BASIC asks first if there's a program not saved
+                    // (bbpico.c's trap)
+                    bQuitReq = true;
                     }
 #endif
                 else if ((key >= KEY_ALT) && (key <= KEY_CTRL))

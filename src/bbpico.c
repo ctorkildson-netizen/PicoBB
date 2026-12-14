@@ -23,6 +23,13 @@ static bool shell_running = false;	// RUN's program is running
 static void shell_args (void);
 void __attribute__((weak)) snd_fadeout (void) {}	// sound_sdl.c's, when it's built in
 
+// Ctrl+Esc (pc_kbd.c): back to the shell, asking first if the program in
+// memory has changed since it was loaded or saved
+extern bool bQuitReq;
+static uint32_t saved_sum;		// the program as last loaded or saved
+static uint32_t prog_sum (void);
+static void leave_basic (void);
+
 // The caret under an error: where BASIC was reading when the error happened
 // (caught on its way back to the prompt: the link wraps longjmp), shown
 // under the line as LIST would show it
@@ -1122,6 +1129,9 @@ size_t guicall (void *func, PARM *parm)
 // Check for Escape (if enabled) and kill:
 void trap (void)
     {
+#ifdef PICOCALC_SHELL
+	if (bQuitReq) leave_basic ();	// Ctrl+Esc, at the prompt or in a program
+#endif
 #if KBD_STDIN
 	stdin_handler (NULL, NULL);
 #endif
@@ -1387,6 +1397,7 @@ void osline (char *buffer)
 	    {
 		started = true;
 		liston |= 0x08;	// *LOWERCASE ON: keywords may be typed in lower case
+		saved_sum = prog_sum ();
 	    }
 	if (shell_pending)
 	    {
@@ -2154,6 +2165,9 @@ void osload (char *p, void *addr, int max)
 	fclose (file);
 	if (n == 0)
 		error (189, "Couldn't read from file");
+#ifdef PICOCALC_SHELL
+	if (addr == (void *)((char *)(size_t) vpage)) saved_sum = prog_sum ();	// LOAD, CHAIN
+#endif
     }
 
 // Save a file from memory:
@@ -2170,6 +2184,9 @@ void ossave (char *p, void *addr, int len)
 	fclose (file);
 	if (n < len)
 		error (189, "Couldn't write to file");
+#ifdef PICOCALC_SHELL
+	if (addr == (void *)((char *)(size_t) vpage)) saved_sum = prog_sum ();	// SAVE
+#endif
     }
 
 // Open a file:
@@ -3464,5 +3481,45 @@ static void sign_on (int nfree)
 	oswrch (20);	// the default colours again
 	oswrch (12);
 	oswrch (30);	// and the cursor home, which PicoBB's VDU 12 doesn't do
+    }
+#endif
+
+#ifdef PICOCALC_SHELL
+// A checksum of the program in memory, line by line from PAGE
+static uint32_t prog_sum (void)
+    {
+	uint32_t h = 2166136261u;
+	for (unsigned char *p = (unsigned char *)(size_t) vpage; *p; p += *p)
+		for (int i = 0; i < *p; ++i) h = (h ^ p[i]) * 16777619u;
+	return h;
+    }
+
+// Ctrl+Esc: leave for the shell, asking first if the program has changed
+// since it was loaded or saved.  No leaves it as Escape would.
+static void leave_basic (void)
+    {
+	bQuitReq = false;
+	unsigned char *page = (unsigned char *)(size_t) vpage;
+	if (*page && (prog_sum () != saved_sum))
+	    {
+		unsigned char key = 0;
+		bool again = false;		// a second Ctrl+Esc counts as no
+		text ("\r\nThe program has changes not saved. Leave anyway (y/n)? ");
+		while (!rdkey (&key))
+		    {
+			if (bQuitReq) { again = true; break; }
+			usleep (5000);
+		    }
+		bQuitReq = false;
+		if (again || ((key != 'y') && (key != 'Y')))
+		    {
+			text ("No\r\n");
+			error (17, NULL);	// 'Escape': back to the prompt
+		    }
+		text ("Yes\r\n");
+	    }
+	osshut (NULL);
+	snd_fadeout ();
+	picocalc_shell_exit ();
     }
 #endif
