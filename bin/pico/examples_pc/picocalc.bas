@@ -1,38 +1,38 @@
 REM Utility routines for PicoCalc
 
 REM Get Battery charge status
-DEF FN_GetBattery()
+DEF FN_GetBattery
     LOCAL cmd&, dat&
     cmd& = &0B
-    SYS "PC_Request", cmd&, dat& TO dat&
+    SYS "pc_request", cmd&, dat& TO dat&
     =dat&
 
 REM Get LCD backlight setting (0-255)
-DEF FN_GetLCDBacklight()
+DEF FN_GetLCDBacklight
     LOCAL cmd&, dat&
     cmd& = &05
-    SYS "PC_Request", cmd&, dat& TO dat&
+    SYS "pc_request", cmd&, dat& TO dat&
     =dat&
 
 REM Get keyboard backlight setting (0-255)
-DEF FN_GetKbdBacklight()
+DEF FN_GetKbdBacklight
     LOCAL cmd&, dat&
     cmd& = &0A
-    SYS "PC_Request", cmd&, dat& TO dat&
+    SYS "pc_request", cmd&, dat& TO dat&
     =dat&
 
 REM Set LCD backlight brightness (0-255)
 DEF PROC_SetLCDBacklight(dat&)
     LOCAL cmd&
     cmd& = &85
-    SYS "PC_Request", cmd&, dat&
+    SYS "pc_request", cmd&, dat&
 ENDPROC
 
 REM Set keyboard backlight brightness (0-255)
 DEF PROC_SetKbdBacklight(dat&)
     LOCAL cmd&
     cmd& = &8A
-    SYS "PC_Request", cmd&, dat&
+    SYS "pc_request", cmd&, dat&
 ENDPROC
 
 REM Read data from the 8Mbit PSRAM
@@ -48,7 +48,7 @@ DEF PROC_PSRAM_Read(addr%, len%, bptr%)
     WHILE len%>0
           alim% = (addr% + &400) AND &FFFFFC00
           n% = alim% - addr%
-          if n% > len% then n% = len%
+          IF n% > len% THEN n% = len%
           SYS qread%, addr%, n%, bptr%
           SYS qwait%
           addr% = addr% + n%
@@ -71,7 +71,7 @@ DEF PROC_PSRAM_Write(addr%, len%, bptr%)
     WHILE len%>0
           alim% = (addr% + &400) AND &FFFFFC00
           n% = alim% - addr%
-          if n% > len% then n% = len%
+          IF n% > len% THEN n% = len%
           SYS qwrite%, addr%, n%, bptr%
           SYS qwait%
           addr% = addr% + n%

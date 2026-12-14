@@ -15,8 +15,6 @@ Usage: picocalc_card.py OUTDIR   (run from the top of the repository)
 It takes the sections of pico_examples.cfg that a Pico 2 W in a PicoCalc,
 with graphics, would get: [all|pico_w|picocalc, all|gui, ...]. The tests
 are left out, and a .bas listing is left out where the .bbc is there too.
-So is the PicoCalc library, until a build provides the SYS "PC_Request" it
-calls.
 """
 import glob
 import os
@@ -27,8 +25,6 @@ import sys
 BOARDS = {"all", "pico_w", "picocalc"}
 KINDS = {"all", "gui"}
 PLACES = {"/": "examples", "lib/": "lib", "graphics/": "examples/graphics"}
-# picocalc.bbc calls SYS "PC_Request", which no build provides yet
-LEAVE_OUT = {"picocalc.bbc", "picocalc.bas"}
 
 
 def main():
@@ -48,7 +44,7 @@ def main():
             continue
         if take:
             for path in sorted(glob.glob(line)):
-                if os.path.isfile(path) and os.path.basename(path) not in LEAVE_OUT:
+                if os.path.isfile(path):
                     files[os.path.join(dest, os.path.basename(path))] = path
     for rel in list(files):
         if rel.endswith(".bas") and rel[:-4] + ".bbc" in files:
