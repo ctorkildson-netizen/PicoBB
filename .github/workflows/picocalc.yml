@@ -1,7 +1,9 @@
 name: PicoCalc build
 
 # Builds BBC BASIC for the PicoCalc shell, as bbcbasic.uf2 (the shell starts
-# it as "bbcbasic"). Every push to the picocalc-shell branch builds it as a
+# it as "bbcbasic"), and bbcbasic-card.zip: the libraries and example programs
+# laid out as they go on the SD card, from pico_examples.cfg
+# (tools/picocalc_card.py). Every push to the picocalc-shell branch builds it as a
 # check and keeps it with the run; a published release gets it attached,
 # with its MD5 sum. Run it by hand from the Actions tab with a tag to attach
 # it to an older release, or with no tag to just build the branch.
@@ -52,13 +54,15 @@ jobs:
           make -C bin/pico BOARD=pico2_w ADDON=PicoCalc GRAPH=PicoCalc STDIO=PicoCalc SOUND=SDL FAT=Y LFS=N SERIAL_DEV=2
           mkdir -p "$RUNNER_TEMP/out"
           cp bin/pico/bbcbasic_gui_pico2_w_PicoCalc.uf2 "$RUNNER_TEMP/out/bbcbasic.uf2"
-          cd "$RUNNER_TEMP/out" && md5sum bbcbasic.uf2 > MD5SUMS.txt && cat MD5SUMS.txt
+          python3 tools/picocalc_card.py "$RUNNER_TEMP/card"
+          (cd "$RUNNER_TEMP/card" && zip -q -X -r "$RUNNER_TEMP/out/bbcbasic-card.zip" bbcbasic)
+          cd "$RUNNER_TEMP/out" && md5sum bbcbasic.uf2 bbcbasic-card.zip > MD5SUMS.txt && cat MD5SUMS.txt
 
       - name: Attach it to the release
         if: steps.tag.outputs.tag != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ steps.tag.outputs.tag }}" "$RUNNER_TEMP/out/bbcbasic.uf2" "$RUNNER_TEMP/out/MD5SUMS.txt" --clobber -R "${{ github.repository }}"
+        run: gh release upload "${{ steps.tag.outputs.tag }}" "$RUNNER_TEMP/out/bbcbasic.uf2" "$RUNNER_TEMP/out/bbcbasic-card.zip" "$RUNNER_TEMP/out/MD5SUMS.txt" --clobber -R "${{ github.repository }}"
 
       - name: Keep it with the run
         if: steps.tag.outputs.tag == ''

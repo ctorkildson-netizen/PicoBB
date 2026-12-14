@@ -3197,9 +3197,18 @@ void *main_init (int argc, char *argv[])
 	    }
 
 #ifdef PICO
+#ifdef PICOCALC_SHELL
+	// On the PicoCalc's card, BBC BASIC keeps its own folders in one place
+	// (as each of the shell's programs does): /bbcbasic/lib, user and tmp
+	mkdir("/bbcbasic", 0770);
+	strcpy(szTempDir, "/bbcbasic/tmp");
+	strcpy(szUserDir, "/bbcbasic/user");
+	strcpy(szLibrary, "/bbcbasic/lib");
+#else
 	strcpy(szTempDir, "/tmp");
 	strcpy(szUserDir, "/user");
 	strcpy(szLibrary, "/lib");
+#endif
 	strcpy(szLoadDir, "/");
 	mkdir(szTempDir, 0770);
 	mkdir(szUserDir, 0770);
