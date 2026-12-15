@@ -1712,7 +1712,9 @@ static int sdump_rows (FILE *fBmp)
     int iPal[128];                                          // 128 colours don't fit in pBuff
     for (int iClr = 0; iClr < nClr; ++iClr)
         {
-        iPal[iClr] = clrrgb (iClr);
+        int rgb = clrrgb (iClr);                            // &00BBGGRR, BBC BASIC's order;
+        iPal[iClr] = ((rgb & 0xFF) << 16) | (rgb & 0xFF00)  // a BMP's palette is &00RRGGBB
+            | ((rgb >> 16) & 0xFF);
         }
     nWrite = fwrite (iPal, sizeof (int), nClr, fBmp);
     if ( nWrite != nClr ) return 198;
@@ -1753,7 +1755,7 @@ int sload (FILE *fBmp)
     if (nRead != nClr) return 255;
     for (int iClr = 0; iClr < nClr; ++iClr)
         {
-        clrset (iClr, 16, iPal[iClr] & 0xFF, (iPal[iClr] >> 8) & 0xFF, (iPal[iClr] >> 16) & 0xFF);
+        clrset (iClr, 16, (iPal[iClr] >> 16) & 0xFF, (iPal[iClr] >> 8) & 0xFF, iPal[iClr] & 0xFF);
         }
     if (iOff > 0) fseek (fBmp, iOff, SEEK_SET);
     for (int iRow = pmode->grow - 1; iRow >= 0 ; --iRow)
