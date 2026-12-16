@@ -54,7 +54,7 @@ jobs:
           make -C bin/pico BOARD=pico2_w ADDON=PicoCalc GRAPH=PicoCalc STDIO=PicoCalc SOUND=SDL FAT=Y LFS=N SERIAL_DEV=2
           mkdir -p "$RUNNER_TEMP/out"
           cp bin/pico/bbcbasic_gui_pico2_w_PicoCalc.uf2 "$RUNNER_TEMP/out/bbcbasic.uf2"
-          python3 tools/picocalc_card.py "$RUNNER_TEMP/card"
+          python3 tools/picocalc_card.py "$RUNNER_TEMP/card" bin/pico/build_gui_pico2_w_PicoCalc/sympico.h
           (cd "$RUNNER_TEMP/card" && zip -q -X -r "$RUNNER_TEMP/out/bbcbasic-card.zip" bbcbasic)
           cd "$RUNNER_TEMP/out" && md5sum bbcbasic.uf2 bbcbasic-card.zip > MD5SUMS.txt && cat MD5SUMS.txt
 

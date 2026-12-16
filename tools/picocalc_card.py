@@ -10,7 +10,10 @@ the card:
     bbcbasic/examples/            the example programs
     bbcbasic/examples/graphics/   the graphics demos
 
-Usage: picocalc_card.py OUTDIR   (run from the top of the repository)
+Usage: picocalc_card.py OUTDIR [SYMPICO_H]   (run from the top of the repository)
+
+Given the build's sympico.h, it also writes bbcbasic/sys-functions.txt:
+every name this build answers to with SYS, grouped by prefix.
 
 It takes the sections of pico_examples.cfg that a Pico 2 W in a PicoCalc,
 with graphics, would get: [all|pico_w|picocalc, all|gui, ...]. The tests
@@ -54,6 +57,38 @@ def main():
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copyfile(path, target)
     print(f"{len(files)} files into {out}")
+    if len(sys.argv) > 2:
+        sys_list(sys.argv[2], os.path.join(out, "sys-functions.txt"))
+
+
+HEADER = """SYS names in BBC BASIC for the PicoCalc
+=======================================
+
+Every C function this build of BBC BASIC can call by name, for example:
+
+    SYS "gpio_init", 25
+
+Names are case-sensitive: SYS "GPIO_INIT" fails with "No such system call".
+Most come from the Raspberry Pi Pico SDK, whose documentation describes them:
+https://www.raspberrypi.com/documentation/pico-sdk/
+They are grouped below by the first part of the name.
+
+"""
+
+
+def sys_list(sympico, target):
+    names = re.findall(r'\{"([A-Za-z_][A-Za-z0-9_]*)"', open(sympico).read())
+    names = sorted(set(names), key=lambda n: (n.split("_")[0].lower(), n.lower()))
+    lines, group = [], None
+    for name in names:
+        g = name.split("_")[0].lower()
+        if group is not None and g != group:
+            lines.append("")
+        group = g
+        lines.append(name)
+    with open(target, "w", newline="\r\n") as f:
+        f.write(HEADER + "\n".join(lines) + "\n")
+    print(f"{len(names)} SYS names into {target}")
 
 
 if __name__ == "__main__":
