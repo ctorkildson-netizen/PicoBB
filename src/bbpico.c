@@ -1959,6 +1959,11 @@ void *SDL_memcpy (void *dst, void *src, size_t n)
     return memmove (dst, src, n);
     }
 
+void *SDL_memmove (void *dst, void *src, size_t n)    // classlib's PROC_inherit
+    {
+    return memmove (dst, src, n);
+    }
+
 // Call an emulated OS subroutine (if CALL or USR to an address < 0x10000)
 int oscall (int addr)
     {

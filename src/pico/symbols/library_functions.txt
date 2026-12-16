@@ -9,3 +9,4 @@ SDL_free
 SDL_malloc
 SDL_memset
 SDL_memcpy
+SDL_memmove
