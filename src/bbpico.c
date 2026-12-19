@@ -2504,7 +2504,14 @@ int entry (void *immediate)
 	fasize = MAX_PORTS + MAX_FILES + 4;	// @hfile%() number of elements
 
 #ifndef _WIN32
+#ifdef PICOCALC_SHELL
+	// The PicoCalc's font has 256 characters, so CHR$(128) to CHR$(255) are
+	// single characters, as on a BBC Micro. In UTF-8 mode each one swallowed
+	// the next one to three bytes, TABs and new lines included.
+	vflags = 0;
+#else
 	vflags = UTF8;				// Not |= (fails on Linux build)
+#endif
 #endif
 
 	prand.l = (unsigned int) GetTicks () ;	/// Seed PRNG
