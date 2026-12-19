@@ -364,6 +364,10 @@ const int bLowercase = 0;    // Dummy
 #define SFY(x) #x
 #define MVL(x) SFY(x)
 bi_decl (bi_program_description (szVersion));
+#ifdef PICOCALC_SHELL
+// The PicoCalc build's own version, which the shell's uf2info shows
+bi_decl (bi_program_version_string ("0.4-alpha"));
+#endif
 #ifdef PICO_GUI
 bi_decl (bi_program_feature (MVL(PICO_GRAPH)" display"));
 bi_decl (bi_program_feature ("USB host for keyboard"));
